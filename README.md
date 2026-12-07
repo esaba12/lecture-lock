@@ -30,8 +30,6 @@ A tiny macOS app: click **LOCK IN** and your Mac is locked to the lecture you're
 
 ## Install
 
-> **Note:** the 1.1 download (October 8) predates breaks, schedules, the ⌃⌥L hotkey, history and streaks, LeetCode locks, and allowed websites. For those, [build from source](#build-from-source) until the next release.
-
 1. Download **LectureLock.zip** from the [latest release](https://github.com/esaba12/lecture-lock/releases/latest) and unzip it.
 2. Drag **LectureLock.app** into Applications.
 3. The app isn't notarized by Apple, so the first launch is blocked. Right-click it › **Open** › **Open**. If macOS still refuses, go to System Settings › Privacy & Security and click **Open Anyway**.
