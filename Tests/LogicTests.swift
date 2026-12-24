@@ -90,6 +90,24 @@ func historyTests() {
     check(clock(3725), "1:02:05", "clock with hours")
 }
 
+/// Course presets and the forgiving link matching used to find them.
+func courseTests() {
+    let sql = courses[0]
+    check(sql.index(ofPath: "/lesson/select_queries_introduction"), 0, "first lesson by path")
+    check(sql.index(ofPath: "/lesson/dropping_tables"), sql.lessons.count - 1, "last lesson by path")
+    check(sql.index(ofURL: "https://sqlbolt.com/lesson/select_queries_with_joins"), 5, "lesson by URL")
+    check(sql.index(ofURL: "https://sqlbolt.com/lesson/select_queries_with_joins?x=1#top"), 5, "query and fragment ignored")
+    check(sql.index(ofPath: "/lesson/not_a_lesson"), nil, "unknown lesson")
+    check(sql.index(ofPath: "/"), nil, "root path has no lesson")
+    check(course(forURL: "https://www.sqlbolt.com/lesson/inserting_rows")?.name, "SQLBolt", "www host matches course")
+    check(course(forURL: "https://learn.sqlbolt.com/")?.name, "SQLBolt", "subdomain matches course")
+    check(course(forURL: "https://notsqlbolt.com/")?.name, nil, "host boundary required")
+    check(course(forURL: "https://sqlbolt.com.evil.com/")?.name, nil, "suffix spoof rejected")
+    check(siteAnchor("https://www.example.com/a"), "example.com", "www stripped from host")
+    check(normalizeLink(" HTTPS://www.SQLBolt.com/lesson/end/ "), "sqlbolt.com/lesson/end", "normalize link")
+    check(normalizeLink("http://sqlbolt.com///"), "sqlbolt.com", "trailing slashes removed")
+}
+
 @main
 enum LogicTests {
     static func main() {
@@ -98,6 +116,7 @@ enum LogicTests {
         breakTests()
         scheduleTests()
         historyTests()
+        courseTests()
         if failures > 0 {
             print("\(failures) failed")
             exit(1)
