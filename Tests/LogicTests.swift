@@ -88,6 +88,21 @@ func historyTests() {
     check(hoursMinutes(80), "1H 20M", "hours")
     check(clock(65), "01:05", "clock")
     check(clock(3725), "1:02:05", "clock with hours")
+
+    // Edges: streaks cross month boundaries; the week window includes its first instant.
+    let early = date(2026, 11, 2, 9)
+    func sessionOn(_ m: Int, _ d: Int) -> Session {
+        let start = date(2026, m, d, 12)
+        return Session(start: start, end: start.addingTimeInterval(30 * 60), mode: "timer", app: "Chrome", finished: true)
+    }
+    check(streakDays([sessionOn(11, 2), sessionOn(11, 1), sessionOn(10, 31), sessionOn(10, 30)], now: early, utc), 4, "streak crosses a month boundary")
+    let weekStart = startOfWeek(early, utc)
+    let atStart = Session(start: weekStart, end: weekStart.addingTimeInterval(20 * 60), mode: "timer", app: "Chrome", finished: true)
+    let justBefore = Session(start: weekStart.addingTimeInterval(-1), end: weekStart.addingTimeInterval(20 * 60), mode: "timer", app: "Chrome", finished: true)
+    check(minutesLocked([atStart], since: weekStart), 20, "session starting exactly at the window start counts")
+    check(minutesLocked([justBefore], since: weekStart), 0, "session starting just before the window doesn't")
+    check(hoursMinutes(60), "1H 0M", "exactly an hour")
+    check(clock(3600), "1:00:00", "exactly an hour on the clock")
 }
 
 /// Course presets and the forgiving link matching used to find them.
