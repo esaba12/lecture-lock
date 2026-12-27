@@ -121,6 +121,18 @@ func courseTests() {
     check(siteAnchor("https://www.example.com/a"), "example.com", "www stripped from host")
     check(normalizeLink(" HTTPS://www.SQLBolt.com/lesson/end/ "), "sqlbolt.com/lesson/end", "normalize link")
     check(normalizeLink("http://sqlbolt.com///"), "sqlbolt.com", "trailing slashes removed")
+    anchorAndEscapeTests()
+}
+
+func anchorAndEscapeTests() {
+    check(pageAnchor("https://www.youtube.com/watch?v=abc123&t=5"), "v=abc123", "youtube anchor is the video id")
+    check(pageAnchor("https://m.youtube.com/watch?v=abc123"), "v=abc123", "youtube subdomain anchor")
+    check(pageAnchor("https://youtu.be/abc123"), "v=abc123", "short youtube link anchor")
+    check(pageAnchor("https://notyoutube.com/watch?v=abc123"), "notyoutube.com/watch", "look-alike host is not treated as youtube")
+    check(pageAnchor("https://sqlbolt.com/lesson/end?x=1"), "sqlbolt.com/lesson/end", "other pages anchor on host + path")
+    check(esc("say \"hi\" \\ now"), "say \\\"hi\\\" \\\\ now", "AppleScript string escaping")
+    check(jsString("a\"b\\c\nd"), "\"a\\\"b\\\\c\\nd\"", "JS string literal escaping")
+    check(pageHasTextJS("It's \"fine\"").contains("it's \\\"fine\\\""), true, "phrase is lowercased and escaped in probe")
 }
 
 @main
