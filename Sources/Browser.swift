@@ -68,7 +68,7 @@ func currentTab(_ kind: BrowserKind) -> (url: String, title: String)? {
 /// What must stay in the URL when locked to one page: the video id on YouTube, otherwise host + path.
 func pageAnchor(_ urlString: String) -> String {
     guard let c = URLComponents(string: urlString), let host = c.host else { return urlString }
-    if host.hasSuffix("youtube.com"), let v = c.queryItems?.first(where: { $0.name == "v" })?.value { return "v=\(v)" }
+    if host == "youtube.com" || host.hasSuffix(".youtube.com"), let v = c.queryItems?.first(where: { $0.name == "v" })?.value { return "v=\(v)" }
     if host == "youtu.be" { return "v=" + c.path.dropFirst() }
     return host + c.path
 }
